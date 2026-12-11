@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Explorador de Archivos y Carpetas por Dominio</title>
+  <title>Explorador Universal de Archivos y Carpetas</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -15,17 +15,14 @@
       --primary-hover: #1d4ed8;
       --folder-bg: #f8fafc;
       --folder-hover: #eff6ff;
-      --subrow-bg: #ffffff;
       --success-bg: #dcfce7;
       --success-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
       --radius: 12px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -35,12 +32,8 @@
       padding: clamp(12px, 3vw, 28px);
     }
 
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1180px; margin: 0 auto; }
 
-    /* Panel superior */
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
@@ -64,13 +57,30 @@
       font-weight: 700;
     }
 
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
     .stats {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--muted);
       background: #f8fafc;
       border: 1px solid var(--border);
-      padding: 5px 12px;
+      padding: 4px 11px;
       border-radius: 999px;
+    }
+
+    .mode-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
     }
 
     .controls-grid {
@@ -122,7 +132,7 @@
     }
 
     .search-box {
-      flex: 1 1 220px;
+      flex: 1 1 210px;
       display: flex;
       align-items: center;
       border: 1px solid var(--border);
@@ -131,11 +141,7 @@
       padding-left: 10px;
     }
 
-    .search-box svg {
-      width: 16px;
-      height: 16px;
-      color: var(--muted);
-    }
+    .search-box svg { width: 16px; height: 16px; color: var(--muted); }
 
     .ext-select {
       flex: 0 1 190px;
@@ -150,42 +156,50 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 10px 16px;
+      padding: 10px 14px;
       border: none;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       transition: background-color 0.15s ease, transform 0.05s ease;
       white-space: nowrap;
+      position: relative;
+      overflow: hidden;
     }
 
-    .btn:active {
-      transform: scale(0.98);
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ghost { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: #e2e8f0; }
+    .btn svg { width: 16px; height: 16px; }
+
+    .btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
+    /* Aviso de respaldo cuando el hosting bloquea el índice */
+    .fallback-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 0.88rem;
+      border: 1px solid #fcd34d;
     }
 
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-ghost {
-      background: #f1f5f9;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-ghost:hover {
-      background: #e2e8f0;
-    }
-
-    .btn svg {
-      width: 16px;
-      height: 16px;
+    .fallback-box.visible { display: block; }
+    .fallback-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
     }
 
     /* Tabla Principal */
@@ -197,15 +211,8 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    thead {
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border);
-    }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #f8fafc; border-bottom: 1px solid var(--border); }
 
     th {
       text-align: left;
@@ -224,9 +231,7 @@
       font-size: 0.92rem;
     }
 
-    tbody tr:last-child td {
-      border-bottom: none;
-    }
+    tbody tr:last-child td { border-bottom: none; }
 
     /* Fila Padre (Carpeta) */
     tr.folder-row {
@@ -236,9 +241,7 @@
       transition: background-color 0.15s ease;
     }
 
-    tr.folder-row:hover {
-      background: var(--folder-hover);
-    }
+    tr.folder-row:hover { background: var(--folder-hover); }
 
     .folder-title {
       display: flex;
@@ -256,16 +259,8 @@
       flex-shrink: 0;
     }
 
-    tr.folder-row.collapsed .chevron {
-      transform: rotate(-90deg);
-    }
-
-    .folder-icon {
-      width: 20px;
-      height: 20px;
-      color: #f59e0b;
-      flex-shrink: 0;
-    }
+    tr.folder-row.collapsed .chevron { transform: rotate(-90deg); }
+    .folder-icon { width: 20px; height: 20px; color: #f59e0b; flex-shrink: 0; }
 
     .folder-count {
       font-size: 0.75rem;
@@ -277,17 +272,9 @@
     }
 
     /* Subfila Hijo (Archivo) */
-    tr.child-row {
-      background: var(--subrow-bg);
-    }
-
-    tr.child-row:hover {
-      background: #f8fafc;
-    }
-
-    tr.child-row.hidden-by-folder {
-      display: none;
-    }
+    tr.child-row { background: #ffffff; }
+    tr.child-row:hover { background: #f8fafc; }
+    tr.child-row.hidden-by-folder { display: none; }
 
     .tree-indent {
       display: inline-flex;
@@ -322,24 +309,10 @@
       flex-shrink: 0;
     }
 
-    .preview-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .preview-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .preview-box svg { width: 22px; height: 22px; }
+    .file-name { font-weight: 600; word-break: break-word; }
 
-    .preview-box svg {
-      width: 22px;
-      height: 22px;
-    }
-
-    .file-name {
-      font-weight: 600;
-      word-break: break-word;
-    }
-
-    /* Etiquetas por extensión */
     .ext-badge {
       display: inline-block;
       padding: 3px 9px;
@@ -369,10 +342,7 @@
       text-decoration: none;
     }
 
-    .url-code:hover {
-      background: #e2e8f0;
-      color: var(--primary);
-    }
+    .url-code:hover { background: #e2e8f0; color: var(--primary); }
 
     .btn-copy {
       display: inline-flex;
@@ -391,48 +361,18 @@
       transition: all 0.15s ease;
     }
 
-    .btn-copy:hover {
-      background: #dbeafe;
-    }
+    .btn-copy:hover { background: #dbeafe; }
+    .btn-copy.copied { background: var(--success-bg); color: var(--success-text); border-color: #86efac; }
+    .btn-copy svg { width: 15px; height: 15px; }
 
-    .btn-copy.copied {
-      background: var(--success-bg);
-      color: var(--success-text);
-      border-color: #86efac;
-    }
+    .state-message { text-align: center; padding: 36px 16px; color: var(--muted); }
 
-    .btn-copy svg {
-      width: 15px;
-      height: 15px;
-    }
-
-    .state-message {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-    }
-
-    /* 100% Responsivo: diseño en tarjetas/subtarjetas en móvil */
+    /* 100% Responsivo */
     @media (max-width: 820px) {
-      .controls-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .table-container {
-        background: transparent;
-        border: none;
-        box-shadow: none;
-      }
-
-      thead {
-        display: none;
-      }
-
-      tbody {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
+      .controls-grid { grid-template-columns: 1fr; }
+      .table-container { background: transparent; border: none; box-shadow: none; }
+      thead { display: none; }
+      tbody { display: flex; flex-direction: column; gap: 10px; }
 
       tr.folder-row {
         display: flex;
@@ -444,14 +384,8 @@
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
       }
 
-      tr.folder-row td {
-        border: none;
-        padding: 0;
-      }
-
-      tr.folder-row td:not(:first-child) {
-        display: none;
-      }
+      tr.folder-row td { border: none; padding: 0; }
+      tr.folder-row td:not(:first-child) { display: none; }
 
       tr.child-row {
         display: grid;
@@ -466,44 +400,14 @@
         align-items: center;
       }
 
-      tr.child-row td {
-        border: none;
-        padding: 0;
-      }
+      tr.child-row td { border: none; padding: 0; }
+      .tree-indent { padding-left: 0; }
+      .tree-indent::before { display: none; }
 
-      .tree-indent {
-        padding-left: 0;
-      }
-
-      .tree-indent::before {
-        display: none;
-      }
-
-      td[data-col="preview"] {
-        grid-column: 1;
-        grid-row: 1;
-      }
-
-      td[data-col="name"] {
-        grid-column: 2;
-        grid-row: 1;
-      }
-
-      td[data-col="ext"] {
-        grid-column: 3;
-        grid-row: 1;
-        justify-self: end;
-      }
-
-      td[data-col="url"] {
-        grid-column: 1 / -1;
-        grid-row: 2;
-      }
-
-      td[data-col="action"] {
-        grid-column: 1 / -1;
-        grid-row: 3;
-      }
+      td[data-col="name"] { grid-column: 1 / 3; grid-row: 1; }
+      td[data-col="ext"] { grid-column: 3; grid-row: 1; justify-self: end; }
+      td[data-col="url"] { grid-column: 1 / -1; grid-row: 2; }
+      td[data-col="action"] { grid-column: 1 / -1; grid-row: 3; }
     }
   </style>
 </head>
@@ -511,13 +415,15 @@
   <div class="container">
     <section class="panel">
       <div class="panel-header">
-        <h1>Explorador de Archivos del Dominio</h1>
-        <span class="stats" id="statsLabel">Listo para escanear</span>
+        <h1>Explorador Universal de Archivos</h1>
+        <div class="badges-row">
+          <span class="mode-pill" id="sourceMode">Iniciando...</span>
+          <span class="stats" id="statsLabel">0 archivos</span>
+        </div>
       </div>
 
       <div class="controls-grid">
         <div class="domain-input-wrap">
-          <!-- Icono Globo SVG -->
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10"></circle>
             <line x1="2" y1="12" x2="22" y2="12"></line>
@@ -527,7 +433,7 @@
             type="url"
             id="domainInput"
             value="https://img-ic.github.io/com/"
-            placeholder="https://usuario.github.io/repositorio/"
+            placeholder="https://tudominio.com/carpeta/"
             aria-label="Dominio o URL base"
           />
         </div>
@@ -555,6 +461,26 @@
         </select>
 
         <button type="button" class="btn btn-ghost" id="toggleAllBtn">Contraer carpetas</button>
+
+        <label class="btn btn-ghost" title="Seleccionar carpeta local para mapear sus enlaces con el dominio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+          Mapear carpeta local
+          <input type="file" id="localFolderInput" webkitdirectory directory multiple />
+        </label>
+      </div>
+
+      <div class="fallback-box" id="fallbackBox">
+        <strong>Este hosting (cPanel / DirectAdmin / Estático) tiene bloqueado el listado automático de carpetas.</strong>
+        <p style="margin-top:4px;">
+          Para habilitarlo en cualquier servidor: sube el archivo <code>listar.php</code> en esa ruta, o selecciona tu carpeta local aquí abajo para generar y descargar <code>archivos.json</code>.
+        </p>
+        <div class="fallback-actions">
+          <button type="button" class="btn btn-primary" id="exportJsonBtn" style="display:none;">
+            Descargar archivos.json
+          </button>
+        </div>
       </div>
     </section>
 
@@ -579,8 +505,12 @@
     const searchInput = document.getElementById("searchInput");
     const extFilter = document.getElementById("extFilter");
     const toggleAllBtn = document.getElementById("toggleAllBtn");
+    const localFolderInput = document.getElementById("localFolderInput");
+    const fallbackBox = document.getElementById("fallbackBox");
+    const exportJsonBtn = document.getElementById("exportJsonBtn");
     const tbody = document.getElementById("treeTableBody");
     const statsLabel = document.getElementById("statsLabel");
+    const sourceMode = document.getElementById("sourceMode");
 
     const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "ico", "avif"]);
     const DOC_EXTS = new Set(["doc", "docx", "txt", "rtf", "odt", "md"]);
@@ -588,6 +518,7 @@
     const XLS_EXTS = new Set(["xls", "xlsx", "csv", "ods"]);
 
     let allFiles = [];
+    let rawPathsCache = [];
     let collapsedFolders = new Set();
     let allCollapsed = false;
 
@@ -622,13 +553,7 @@
     }
 
     function renderFileIcon(type) {
-      const colors = {
-        pdf: "#dc2626",
-        ppt: "#ea580c",
-        doc: "#2563eb",
-        xls: "#16a34a",
-        other: "#475569"
-      };
+      const colors = { pdf: "#dc2626", ppt: "#ea580c", doc: "#2563eb", xls: "#16a34a", other: "#475569" };
       const color = colors[type] || colors.other;
       return `
         <svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2">
@@ -640,7 +565,6 @@
       `;
     }
 
-    // Extrae usuario y repo de dominios *.github.io/repo/
     function parseGitHubPages(urlStr) {
       try {
         const u = new URL(urlStr);
@@ -655,45 +579,137 @@
       }
     }
 
-    async function fetchRepositoryTree(baseUrl) {
-      const gh = parseGitHubPages(baseUrl);
-      if (!gh) {
-        // Respaldo si el dominio no es github.io: busca un files.json en el dominio
-        const res = await fetch(`${baseUrl}files.json`);
-        if (!res.ok) throw new Error("Usa un dominio *.github.io o aloja un files.json en el servidor.");
-        const list = await res.json();
-        return list.map((p) => p.replace(/^\/+/, ""));
-      }
+    // Estrategia 1: Endpoint PHP (cPanel / DirectAdmin / Apache / Nginx)
+    async function tryPhpScanner(baseUrl) {
+      const res = await fetch(`${baseUrl}listar.php`, { cache: "no-store" });
+      if (!res.ok) throw new Error("Sin listar.php");
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error("Formato inválido");
+      return { paths: data, mode: "Servidor PHP (cPanel / DirectAdmin)" };
+    }
 
-      // Obtiene la rama principal del repositorio
+    // Estrategia 2: API de GitHub Pages
+    async function tryGitHubPages(baseUrl) {
+      const gh = parseGitHubPages(baseUrl);
+      if (!gh) throw new Error("No es github.io");
+
       const repoInfoRes = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}`);
-      if (!repoInfoRes.ok) {
-        throw new Error(`No se pudo acceder al repositorio ${gh.owner}/${gh.repo}.`);
-      }
+      if (!repoInfoRes.ok) throw new Error("Repo no accesible");
       const repoInfo = await repoInfoRes.json();
       const branch = repoInfo.default_branch || "main";
 
-      // Obtiene el árbol completo de carpetas y archivos
       const treeRes = await fetch(
         `https://api.github.com/repos/${gh.owner}/${gh.repo}/git/trees/${branch}?recursive=1`
       );
-      if (!treeRes.ok) {
-        throw new Error("No se pudo leer el árbol de archivos del repositorio.");
-      }
-
+      if (!treeRes.ok) throw new Error("Árbol no accesible");
       const treeData = await treeRes.json();
+
       let blobs = (treeData.tree || [])
-        .filter((node) => node.type === "blob")
-        .map((node) => node.path);
+        .filter((n) => n.type === "blob")
+        .map((n) => n.path);
 
       if (gh.subPath) {
         const prefix = gh.subPath + "/";
-        blobs = blobs
-          .filter((p) => p.startsWith(prefix))
-          .map((p) => p.slice(prefix.length));
+        blobs = blobs.filter((p) => p.startsWith(prefix)).map((p) => p.slice(prefix.length));
       }
 
-      return blobs;
+      return { paths: blobs, mode: "GitHub Pages API" };
+    }
+
+    // Estrategia 3: Manifiesto estático archivos.json en cualquier hosting
+    async function tryStaticManifest(baseUrl) {
+      const res = await fetch(`${baseUrl}archivos.json`, { cache: "no-store" });
+      if (!res.ok) throw new Error("Sin archivos.json");
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error("Formato inválido");
+      return { paths: data, mode: "Manifiesto archivos.json" };
+    }
+
+    // Estrategia 4: Autoindex HTML abierto (Apache/Nginx con Indexes activo)
+    async function tryHtmlAutoIndex(baseUrl, currentPrefix = "", depth = 0) {
+      if (depth > 3) return [];
+      const res = await fetch(baseUrl + currentPrefix);
+      if (!res.ok) throw new Error("Index bloqueado");
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("text/html")) throw new Error("No es listado HTML");
+
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const anchors = Array.from(doc.querySelectorAll("a[href]"));
+      const found = [];
+
+      for (const a of anchors) {
+        const href = a.getAttribute("href");
+        if (!href || href.startsWith("?") || href.startsWith("/") || href.startsWith("..")) continue;
+        if (/^https?:\/\//i.test(href)) continue;
+
+        const decoded = decodeURIComponent(href);
+        if (decoded.endsWith("/")) {
+          const sub = await tryHtmlAutoIndex(baseUrl, currentPrefix + decoded, depth + 1);
+          found.push(...sub);
+        } else {
+          found.push(currentPrefix + decoded);
+        }
+      }
+      if (depth === 0 && found.length === 0) throw new Error("Sin enlaces detectables");
+      return found;
+    }
+
+    async function discoverFiles(baseUrl) {
+      // Orden de detección universal
+      try {
+        return await tryPhpScanner(baseUrl);
+      } catch {}
+
+      try {
+        return await tryGitHubPages(baseUrl);
+      } catch {}
+
+      try {
+        return await tryStaticManifest(baseUrl);
+      } catch {}
+
+      try {
+        const paths = await tryHtmlAutoIndex(baseUrl);
+        return { paths, mode: "Índice abierto del servidor" };
+      } catch {}
+
+      throw new Error("El servidor bloqueó la lectura directa del directorio.");
+    }
+
+    function applyPathsToTable(paths, baseUrl, modeLabel) {
+      const ignored = new Set(["index.html", "listar.php", "archivos.json", ".htaccess"]);
+      const cleanPaths = paths
+        .map((p) => p.replace(/^\/+/, ""))
+        .filter((p) => p && !ignored.has(p.split("/").pop().toLowerCase()));
+
+      rawPathsCache = cleanPaths;
+      sourceMode.textContent = modeLabel;
+      collapsedFolders.clear();
+      allCollapsed = false;
+      toggleAllBtn.textContent = "Contraer carpetas";
+
+      allFiles = cleanPaths.map((relPath) => {
+        const slashIdx = relPath.lastIndexOf("/");
+        const folder = slashIdx === -1 ? "/" : relPath.slice(0, slashIdx);
+        const name = slashIdx === -1 ? relPath : relPath.slice(slashIdx + 1);
+        const ext = getExtension(name);
+        const encodedPath = relPath
+          .split("/")
+          .map((seg) => encodeURIComponent(seg))
+          .join("/");
+
+        return {
+          path: relPath,
+          folder,
+          name,
+          ext,
+          url: baseUrl + encodedPath
+        };
+      });
+
+      populateExtensionSelect(allFiles);
+      renderTable();
     }
 
     function populateExtensionSelect(files) {
@@ -714,35 +730,24 @@
         extFilter.appendChild(opt);
       });
 
-      if (sortedExts.includes(currentVal)) {
-        extFilter.value = currentVal;
-      }
+      if (sortedExts.includes(currentVal)) extFilter.value = currentVal;
     }
 
     function buildHierarchy(files) {
-      // Agrupa por ruta de carpeta padre -> hijos
       const folderMap = new Map();
-
       files.forEach((file) => {
-        const folderKey = file.folder || "/";
-        if (!folderMap.has(folderKey)) {
-          folderMap.set(folderKey, []);
-        }
-        folderMap.get(folderKey).push(file);
+        const key = file.folder || "/";
+        if (!folderMap.has(key)) folderMap.set(key, []);
+        folderMap.get(key).push(file);
       });
 
-      // Ordena carpetas: raíz "/" primero, luego alfabéticamente
-      const sortedKeys = Array.from(folderMap.keys()).sort((a, b) => {
-        if (a === "/") return -1;
-        if (b === "/") return 1;
-        return a.localeCompare(b);
-      });
-
-      return sortedKeys.map((key) => ({
-        folder: key,
-        depth: key === "/" ? 0 : key.split("/").length,
-        items: folderMap.get(key)
-      }));
+      return Array.from(folderMap.keys())
+        .sort((a, b) => (a === "/" ? -1 : b === "/" ? 1 : a.localeCompare(b)))
+        .map((key) => ({
+          folder: key,
+          depth: key === "/" ? 0 : key.split("/").length,
+          items: folderMap.get(key)
+        }));
     }
 
     function renderTable() {
@@ -758,13 +763,13 @@
         return matchesExt && matchesSearch;
       });
 
-      statsLabel.textContent = `${filtered.length} archivo(s) mostrado(s)`;
+      statsLabel.textContent = `${filtered.length} archivo(s)`;
 
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
             <td colspan="4" class="state-message">
-              No se encontraron archivos con los filtros actuales.
+              No hay archivos para mostrar con los filtros actuales.
             </td>
           </tr>`;
         return;
@@ -778,7 +783,6 @@
         const folderLabel = group.folder === "/" ? "Raíz (/)" : group.folder;
         const padLeft = Math.max(0, (group.depth - 1) * 16);
 
-        // Fila Padre (Carpeta)
         html += `
           <tr class="folder-row ${isCollapsed ? "collapsed" : ""}" data-folder="${escapeHtml(group.folder)}">
             <td colspan="4">
@@ -796,7 +800,6 @@
           </tr>
         `;
 
-        // Subfilas Hijo (Archivos dentro de la carpeta)
         const childDepth = group.folder === "/" ? 1 : group.depth;
         group.items.forEach((file) => {
           const meta = getExtMeta(file.ext);
@@ -807,7 +810,6 @@
 
           html += `
             <tr class="child-row ${isCollapsed ? "hidden-by-folder" : ""}"
-                data-parent-folder="${escapeHtml(group.folder)}"
                 style="--depth: ${childDepth};">
               <td data-col="name">
                 <div class="tree-indent">
@@ -845,53 +847,55 @@
       if (!baseUrl) return;
       domainInput.value = baseUrl;
 
+      fallbackBox.classList.remove("visible");
+      exportJsonBtn.style.display = "none";
+      sourceMode.textContent = "Escaneando...";
       tbody.innerHTML = `
         <tr>
           <td colspan="4" class="state-message">
-            Escaneando carpetas y archivos en <strong>${escapeHtml(baseUrl)}</strong>...
+            Detectando archivos en <strong>${escapeHtml(baseUrl)}</strong>...
           </td>
         </tr>`;
-      statsLabel.textContent = "Cargando...";
 
       try {
-        const paths = await fetchRepositoryTree(baseUrl);
-        collapsedFolders.clear();
-        allCollapsed = false;
-        toggleAllBtn.textContent = "Contraer carpetas";
-
-        allFiles = paths.map((relPath) => {
-          const slashIdx = relPath.lastIndexOf("/");
-          const folder = slashIdx === -1 ? "/" : relPath.slice(0, slashIdx);
-          const name = slashIdx === -1 ? relPath : relPath.slice(slashIdx + 1);
-          const ext = getExtension(name);
-          const encodedPath = relPath
-            .split("/")
-            .map((segment) => encodeURIComponent(segment))
-            .join("/");
-
-          return {
-            path: relPath,
-            folder,
-            name,
-            ext,
-            url: baseUrl + encodedPath
-          };
-        });
-
-        populateExtensionSelect(allFiles);
-        renderTable();
+        const result = await discoverFiles(baseUrl);
+        applyPathsToTable(result.paths, baseUrl, result.mode);
       } catch (err) {
-        statsLabel.textContent = "Error de lectura";
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="4" class="state-message" style="color:#b91c1c;">
-              ${escapeHtml(err.message)}
-            </td>
-          </tr>`;
+        allFiles = [];
+        renderTable();
+        sourceMode.textContent = "Índice protegido";
+        fallbackBox.classList.add("visible");
       }
     }
 
-    // Plegar/desplegar carpeta padre e hijos, o copiar enlace
+    // Mapeo de carpeta local + exportación de archivos.json para hostings sin PHP
+    localFolderInput.addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      const baseUrl = normalizeDomain(domainInput.value) || window.location.href.replace(/[^/]*$/, "");
+      // Elimina el nombre de la carpeta raíz seleccionada para conservar la estructura interna
+      const paths = files.map((f) => {
+        const rel = f.webkitRelativePath || f.name;
+        const firstSlash = rel.indexOf("/");
+        return firstSlash !== -1 ? rel.slice(firstSlash + 1) : rel;
+      });
+
+      applyPathsToTable(paths, baseUrl, "Carpeta local mapeada");
+      fallbackBox.classList.add("visible");
+      exportJsonBtn.style.display = "inline-flex";
+      localFolderInput.value = "";
+    });
+
+    exportJsonBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(rawPathsCache, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "archivos.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
     tbody.addEventListener("click", async (e) => {
       const copyBtn = e.target.closest(".btn-copy");
       if (copyBtn) {
@@ -951,7 +955,10 @@
     searchInput.addEventListener("input", renderTable);
     extFilter.addEventListener("change", renderTable);
 
-    // Carga automática inicial con https://img-ic.github.io/com/
+    // Si se sube a otro hosting, toma automáticamente el dominio actual; si se abre local, usa img-ic.github.io/com/
+    if (window.location.protocol.startsWith("http") && !window.location.hostname.includes("localhost")) {
+      domainInput.value = window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
+    }
     loadDomainFiles();
   </script>
 </body>
