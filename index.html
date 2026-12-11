@@ -3,22 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tabla Responsiva de Imágenes y Enlaces</title>
+  <title>Explorador de Archivos y Carpetas por Dominio</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --text: #1e293b;
+      --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
+      --folder-bg: #f8fafc;
+      --folder-hover: #eff6ff;
+      --subrow-bg: #ffffff;
       --success-bg: #dcfce7;
       --success-text: #166534;
-      --error-bg: #fee2e2;
-      --error-text: #991b1b;
-      --pending-bg: #fef9c3;
-      --pending-text: #854d0e;
       --radius: 12px;
     }
 
@@ -30,73 +29,128 @@
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: clamp(12px, 3vw, 32px);
+      padding: clamp(12px, 3vw, 28px);
     }
 
     .container {
-      max-width: 1100px;
+      max-width: 1180px;
       margin: 0 auto;
     }
 
-    .header {
+    /* Panel superior */
+    .panel {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: clamp(16px, 3vw, 24px);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     }
 
-    .header h1 {
-      font-size: clamp(1.25rem, 2.5vw, 1.75rem);
-      margin-bottom: 6px;
-    }
-
-    .header p {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .toolbar {
+    .panel-header {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 18px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .panel-header h1 {
+      font-size: clamp(1.2rem, 2.4vw, 1.65rem);
+      font-weight: 700;
+    }
+
+    .stats {
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .domain-input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      padding-left: 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .domain-input-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .domain-input-wrap svg {
+      width: 18px;
+      height: 18px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    input[type="url"],
+    input[type="search"],
+    select {
+      width: 100%;
+      border: none;
+      outline: none;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: transparent;
+    }
+
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
       align-items: center;
     }
 
-    .input-group {
+    .search-box {
+      flex: 1 1 220px;
       display: flex;
-      flex: 1 1 280px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    input[type="text"] {
-      flex: 1 1 160px;
-      padding: 10px 12px;
+      align-items: center;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 0.92rem;
-      color: var(--text);
       background: #fff;
-      min-width: 0;
+      padding-left: 10px;
     }
 
-    input[type="text"]:focus {
-      outline: 2px solid rgba(37, 99, 235, 0.25);
-      border-color: var(--primary);
+    .search-box svg {
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+    }
+
+    .ext-select {
+      flex: 0 1 190px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 10px 14px;
+      gap: 7px;
+      padding: 10px 16px;
       border: none;
       border-radius: 8px;
       font-size: 0.9rem;
@@ -119,50 +173,23 @@
       background: var(--primary-hover);
     }
 
-    .btn-secondary {
-      background: #e2e8f0;
+    .btn-ghost {
+      background: #f1f5f9;
       color: var(--text);
+      border: 1px solid var(--border);
     }
 
-    .btn-secondary:hover {
-      background: #cbd5e1;
+    .btn-ghost:hover {
+      background: #e2e8f0;
     }
 
-    .btn-copy {
-      background: #eff6ff;
-      color: var(--primary);
-      border: 1px solid #bfdbfe;
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      width: 100%;
+    .btn svg {
+      width: 16px;
+      height: 16px;
     }
 
-    .btn-copy:hover {
-      background: #dbeafe;
-    }
-
-    .btn-copy.copied {
-      background: var(--success-bg);
-      color: var(--success-text);
-      border-color: #86efac;
-    }
-
-    .file-label {
-      position: relative;
-      overflow: hidden;
-    }
-
-    .file-label input[type="file"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Tabla en escritorio */
-    .table-wrapper {
+    /* Tabla Principal */
+    .table-container {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -182,8 +209,8 @@
 
     th {
       text-align: left;
-      padding: 14px 16px;
-      font-size: 0.8rem;
+      padding: 13px 16px;
+      font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
@@ -191,7 +218,7 @@
     }
 
     td {
-      padding: 14px 16px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
       font-size: 0.92rem;
@@ -201,82 +228,200 @@
       border-bottom: none;
     }
 
-    tbody tr:hover {
+    /* Fila Padre (Carpeta) */
+    tr.folder-row {
+      background: var(--folder-bg);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease;
+    }
+
+    tr.folder-row:hover {
+      background: var(--folder-hover);
+    }
+
+    .folder-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    tr.folder-row.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+
+    .folder-icon {
+      width: 20px;
+      height: 20px;
+      color: #f59e0b;
+      flex-shrink: 0;
+    }
+
+    .folder-count {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Subfila Hijo (Archivo) */
+    tr.child-row {
+      background: var(--subrow-bg);
+    }
+
+    tr.child-row:hover {
       background: #f8fafc;
     }
 
-    .thumb {
-      width: 64px;
-      height: 64px;
-      object-fit: cover;
+    tr.child-row.hidden-by-folder {
+      display: none;
+    }
+
+    .tree-indent {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: calc(var(--depth, 1) * 18px);
+      position: relative;
+    }
+
+    .tree-indent::before {
+      content: "";
+      position: absolute;
+      left: calc((var(--depth, 1) * 18px) - 10px);
+      top: -14px;
+      bottom: 50%;
+      width: 10px;
+      border-left: 1.5px solid #cbd5e1;
+      border-bottom: 1.5px solid #cbd5e1;
+      border-bottom-left-radius: 4px;
+    }
+
+    .preview-box {
+      width: 44px;
+      height: 44px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: #f1f5f9;
-      display: block;
-    }
-
-    .thumb-placeholder {
-      width: 64px;
-      height: 64px;
-      border-radius: 8px;
-      border: 1px dashed #cbd5e1;
       background: #f8fafc;
-      color: var(--muted);
-      font-size: 0.72rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      padding: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
     }
 
-    .img-name {
+    .preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-box svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .file-name {
       font-weight: 600;
       word-break: break-word;
     }
 
-    .img-link {
+    /* Etiquetas por extensión */
+    .ext-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .ext-img { background: #dbeafe; color: #1e40af; }
+    .ext-pdf { background: #fee2e2; color: #991b1b; }
+    .ext-ppt { background: #ffedd5; color: #9a3412; }
+    .ext-doc { background: #e0e7ff; color: #3730a3; }
+    .ext-xls { background: #dcfce7; color: #166534; }
+    .ext-other { background: #f1f5f9; color: #334155; }
+
+    .url-code {
+      display: block;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #334155;
       background: #f1f5f9;
-      padding: 6px 8px;
+      padding: 6px 9px;
       border-radius: 6px;
       word-break: break-all;
-      display: block;
+      text-decoration: none;
     }
 
-    .badge {
+    .url-code:hover {
+      background: #e2e8f0;
+      color: var(--primary);
+    }
+
+    .btn-copy {
       display: inline-flex;
       align-items: center;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 0.84rem;
       font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .badge-ok {
+    .btn-copy:hover {
+      background: #dbeafe;
+    }
+
+    .btn-copy.copied {
       background: var(--success-bg);
       color: var(--success-text);
+      border-color: #86efac;
     }
 
-    .badge-err {
-      background: var(--error-bg);
-      color: var(--error-text);
+    .btn-copy svg {
+      width: 15px;
+      height: 15px;
     }
 
-    .badge-wait {
-      background: var(--pending-bg);
-      color: var(--pending-text);
+    .state-message {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
     }
 
-    /* Vista 100% responsiva tipo tarjeta en móviles */
-    @media (max-width: 768px) {
-      .table-wrapper {
+    /* 100% Responsivo: diseño en tarjetas/subtarjetas en móvil */
+    @media (max-width: 820px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .table-container {
         background: transparent;
         border: none;
         box-shadow: none;
-        overflow: visible;
       }
 
       thead {
@@ -284,157 +429,174 @@
       }
 
       tbody {
-        display: grid;
-        gap: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
       }
 
-      tr {
-        display: grid;
-        grid-template-columns: 76px 1fr;
-        gap: 10px 14px;
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 14px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      tr.folder-row {
+        display: flex;
         align-items: center;
+        justify-content: space-between;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
       }
 
-      tbody tr:hover {
-        background: var(--card);
-      }
-
-      td {
+      tr.folder-row td {
         border: none;
         padding: 0;
       }
 
-      /* Miniatura a la izquierda abarcando filas */
-      td[data-label="Vista"] {
-        grid-row: 1 / 3;
-        grid-column: 1;
-        align-self: start;
+      tr.folder-row td:not(:first-child) {
+        display: none;
       }
 
-      td[data-label="Nombre"] {
+      tr.child-row {
+        display: grid;
+        grid-template-columns: 52px 1fr auto;
+        gap: 8px 12px;
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--primary);
+        border-radius: 10px;
+        padding: 12px;
+        margin-left: calc(var(--depth, 1) * 10px);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        align-items: center;
+      }
+
+      tr.child-row td {
+        border: none;
+        padding: 0;
+      }
+
+      .tree-indent {
+        padding-left: 0;
+      }
+
+      .tree-indent::before {
+        display: none;
+      }
+
+      td[data-col="preview"] {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      td[data-col="name"] {
         grid-column: 2;
         grid-row: 1;
       }
 
-      td[data-label="Estado"] {
-        grid-column: 2;
+      td[data-col="ext"] {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+      }
+
+      td[data-col="url"] {
+        grid-column: 1 / -1;
         grid-row: 2;
       }
 
-      td[data-label="Enlace"] {
+      td[data-col="action"] {
         grid-column: 1 / -1;
         grid-row: 3;
-      }
-
-      td[data-label="Acción"] {
-        grid-column: 1 / -1;
-        grid-row: 4;
-      }
-
-      .thumb,
-      .thumb-placeholder {
-        width: 72px;
-        height: 72px;
       }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <header class="header">
-      <h1>Detector de Imágenes y Enlaces</h1>
-      <p>
-        Verifica si las imágenes existen, muestra su nombre y copia su enlace con un clic.
-        Funciona en escritorio y móvil.
-      </p>
+    <section class="panel">
+      <div class="panel-header">
+        <h1>Explorador de Archivos del Dominio</h1>
+        <span class="stats" id="statsLabel">Listo para escanear</span>
+      </div>
 
-      <div class="toolbar">
-        <div class="input-group">
-          <input type="text" id="nameInput" placeholder="Nombre (ej. Banner Principal)" />
-          <input type="text" id="urlInput" placeholder="Ruta o URL (ej. ./img/banner.jpg)" />
-          <button type="button" class="btn btn-primary" id="addBtn">+ Agregar</button>
+      <div class="controls-grid">
+        <div class="domain-input-wrap">
+          <!-- Icono Globo SVG -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <input
+            type="url"
+            id="domainInput"
+            value="https://img-ic.github.io/com/"
+            placeholder="https://usuario.github.io/repositorio/"
+            aria-label="Dominio o URL base"
+          />
         </div>
 
-        <label class="btn btn-secondary file-label" title="Selecciona una carpeta o varias imágenes">
-          📁 Detectar desde carpeta/archivos
-          <input type="file" id="folderInput" accept="image/*" webkitdirectory directory multiple />
-        </label>
-
-        <button type="button" class="btn btn-secondary" id="recheckBtn">↻ Revalidar</button>
+        <button type="button" class="btn btn-primary" id="scanBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          Detectar archivos
+        </button>
       </div>
-    </header>
 
-    <div class="table-wrapper">
+      <div class="filters-bar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="searchInput" placeholder="Buscar por nombre o carpeta..." />
+        </div>
+
+        <select id="extFilter" class="ext-select" aria-label="Filtrar por extensión">
+          <option value="all">Todas las extensiones</option>
+        </select>
+
+        <button type="button" class="btn btn-ghost" id="toggleAllBtn">Contraer carpetas</button>
+      </div>
+    </section>
+
+    <div class="table-container">
       <table>
         <thead>
           <tr>
-            <th>Vista</th>
-            <th>Nombre</th>
-            <th>Estado</th>
-            <th>Enlace del archivo</th>
-            <th>Acción</th>
+            <th style="width: 34%;">Carpeta / Archivo</th>
+            <th style="width: 11%;">Extensión</th>
+            <th style="width: 39%;">Enlace alojado</th>
+            <th style="width: 16%;">Acción</th>
           </tr>
         </thead>
-        <tbody id="imageTableBody"></tbody>
+        <tbody id="treeTableBody"></tbody>
       </table>
     </div>
   </div>
 
   <script>
-    // Lista inicial de ejemplo (puedes editarla o agregar más)
-    let imageItems = [
-      {
-        id: crypto.randomUUID(),
-        name: "Logo Principal",
-        url: "./images/logo.png",
-        status: "pending" // "pending" | "loaded" | "error"
-      },
-      {
-        id: crypto.randomUUID(),
-        name: "Foto de Portada",
-        url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=400&auto=format&fit=crop",
-        status: "pending"
-      },
-      {
-        id: crypto.randomUUID(),
-        name: "Imagen Faltante (Prueba)",
-        url: "./images/no-existe.jpg",
-        status: "pending"
-      }
-    ];
+    const domainInput = document.getElementById("domainInput");
+    const scanBtn = document.getElementById("scanBtn");
+    const searchInput = document.getElementById("searchInput");
+    const extFilter = document.getElementById("extFilter");
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    const tbody = document.getElementById("treeTableBody");
+    const statsLabel = document.getElementById("statsLabel");
 
-    const tbody = document.getElementById("imageTableBody");
-    const nameInput = document.getElementById("nameInput");
-    const urlInput = document.getElementById("urlInput");
-    const addBtn = document.getElementById("addBtn");
-    const folderInput = document.getElementById("folderInput");
-    const recheckBtn = document.getElementById("recheckBtn");
+    const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "ico", "avif"]);
+    const DOC_EXTS = new Set(["doc", "docx", "txt", "rtf", "odt", "md"]);
+    const PPT_EXTS = new Set(["ppt", "pptx", "odp", "key"]);
+    const XLS_EXTS = new Set(["xls", "xlsx", "csv", "ods"]);
 
-    // Detecta si la imagen carga correctamente
-    function checkImage(item) {
-      item.status = "pending";
-      const tester = new Image();
+    let allFiles = [];
+    let collapsedFolders = new Set();
+    let allCollapsed = false;
 
-      tester.onload = () => {
-        item.status = "loaded";
-        renderTable();
-      };
-
-      tester.onerror = () => {
-        item.status = "error";
-        renderTable();
-      };
-
-      tester.src = item.url;
-    }
-
-    function checkAllImages() {
-      imageItems.forEach(checkImage);
+    function normalizeDomain(raw) {
+      let url = raw.trim();
+      if (!url) return "";
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+      if (!url.endsWith("/")) url += "/";
+      return url;
     }
 
     function escapeHtml(str) {
@@ -445,139 +607,352 @@
         .replace(/"/g, "&quot;");
     }
 
-    function renderBadge(status) {
-      if (status === "loaded") {
-        return `<span class="badge badge-ok">Detectada</span>`;
-      }
-      if (status === "error") {
-        return `<span class="badge badge-err">No encontrada</span>`;
-      }
-      return `<span class="badge badge-wait">Verificando...</span>`;
+    function getExtension(filename) {
+      const parts = filename.split(".");
+      return parts.length > 1 ? parts.pop().toLowerCase() : "";
     }
 
-    function renderThumb(item) {
-      if (item.status === "loaded") {
-        return `<img class="thumb" src="${escapeHtml(item.url)}" alt="${escapeHtml(item.name)}" />`;
+    function getExtMeta(ext) {
+      if (IMAGE_EXTS.has(ext)) return { cls: "ext-img", type: "image" };
+      if (ext === "pdf") return { cls: "ext-pdf", type: "pdf" };
+      if (PPT_EXTS.has(ext)) return { cls: "ext-ppt", type: "ppt" };
+      if (DOC_EXTS.has(ext)) return { cls: "ext-doc", type: "doc" };
+      if (XLS_EXTS.has(ext)) return { cls: "ext-xls", type: "xls" };
+      return { cls: "ext-other", type: "other" };
+    }
+
+    function renderFileIcon(type) {
+      const colors = {
+        pdf: "#dc2626",
+        ppt: "#ea580c",
+        doc: "#2563eb",
+        xls: "#16a34a",
+        other: "#475569"
+      };
+      const color = colors[type] || colors.other;
+      return `
+        <svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="8" y1="13" x2="16" y2="13"></line>
+          <line x1="8" y1="17" x2="13" y2="17"></line>
+        </svg>
+      `;
+    }
+
+    // Extrae usuario y repo de dominios *.github.io/repo/
+    function parseGitHubPages(urlStr) {
+      try {
+        const u = new URL(urlStr);
+        if (!u.hostname.endsWith(".github.io")) return null;
+        const owner = u.hostname.replace(".github.io", "");
+        const segments = u.pathname.split("/").filter(Boolean);
+        const repo = segments[0] || `${owner}.github.io`;
+        const subPath = segments.slice(1).join("/");
+        return { owner, repo, subPath };
+      } catch {
+        return null;
       }
-      return `<div class="thumb-placeholder">${item.status === "error" ? "Sin imagen" : "..."}</div>`;
+    }
+
+    async function fetchRepositoryTree(baseUrl) {
+      const gh = parseGitHubPages(baseUrl);
+      if (!gh) {
+        // Respaldo si el dominio no es github.io: busca un files.json en el dominio
+        const res = await fetch(`${baseUrl}files.json`);
+        if (!res.ok) throw new Error("Usa un dominio *.github.io o aloja un files.json en el servidor.");
+        const list = await res.json();
+        return list.map((p) => p.replace(/^\/+/, ""));
+      }
+
+      // Obtiene la rama principal del repositorio
+      const repoInfoRes = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}`);
+      if (!repoInfoRes.ok) {
+        throw new Error(`No se pudo acceder al repositorio ${gh.owner}/${gh.repo}.`);
+      }
+      const repoInfo = await repoInfoRes.json();
+      const branch = repoInfo.default_branch || "main";
+
+      // Obtiene el árbol completo de carpetas y archivos
+      const treeRes = await fetch(
+        `https://api.github.com/repos/${gh.owner}/${gh.repo}/git/trees/${branch}?recursive=1`
+      );
+      if (!treeRes.ok) {
+        throw new Error("No se pudo leer el árbol de archivos del repositorio.");
+      }
+
+      const treeData = await treeRes.json();
+      let blobs = (treeData.tree || [])
+        .filter((node) => node.type === "blob")
+        .map((node) => node.path);
+
+      if (gh.subPath) {
+        const prefix = gh.subPath + "/";
+        blobs = blobs
+          .filter((p) => p.startsWith(prefix))
+          .map((p) => p.slice(prefix.length));
+      }
+
+      return blobs;
+    }
+
+    function populateExtensionSelect(files) {
+      const counts = {};
+      files.forEach((f) => {
+        if (!f.ext) return;
+        counts[f.ext] = (counts[f.ext] || 0) + 1;
+      });
+
+      const currentVal = extFilter.value;
+      const sortedExts = Object.keys(counts).sort();
+
+      extFilter.innerHTML = `<option value="all">Todas las extensiones (${files.length})</option>`;
+      sortedExts.forEach((ext) => {
+        const opt = document.createElement("option");
+        opt.value = ext;
+        opt.textContent = `.${ext.toUpperCase()} (${counts[ext]})`;
+        extFilter.appendChild(opt);
+      });
+
+      if (sortedExts.includes(currentVal)) {
+        extFilter.value = currentVal;
+      }
+    }
+
+    function buildHierarchy(files) {
+      // Agrupa por ruta de carpeta padre -> hijos
+      const folderMap = new Map();
+
+      files.forEach((file) => {
+        const folderKey = file.folder || "/";
+        if (!folderMap.has(folderKey)) {
+          folderMap.set(folderKey, []);
+        }
+        folderMap.get(folderKey).push(file);
+      });
+
+      // Ordena carpetas: raíz "/" primero, luego alfabéticamente
+      const sortedKeys = Array.from(folderMap.keys()).sort((a, b) => {
+        if (a === "/") return -1;
+        if (b === "/") return 1;
+        return a.localeCompare(b);
+      });
+
+      return sortedKeys.map((key) => ({
+        folder: key,
+        depth: key === "/" ? 0 : key.split("/").length,
+        items: folderMap.get(key)
+      }));
     }
 
     function renderTable() {
-      if (imageItems.length === 0) {
+      const query = searchInput.value.trim().toLowerCase();
+      const selectedExt = extFilter.value;
+
+      const filtered = allFiles.filter((file) => {
+        const matchesExt = selectedExt === "all" || file.ext === selectedExt;
+        const matchesSearch =
+          !query ||
+          file.name.toLowerCase().includes(query) ||
+          file.path.toLowerCase().includes(query);
+        return matchesExt && matchesSearch;
+      });
+
+      statsLabel.textContent = `${filtered.length} archivo(s) mostrado(s)`;
+
+      if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="5" style="text-align:center; padding:28px; color:#64748b;">
-              No hay imágenes en la tabla. Agrega una arriba o selecciona una carpeta.
+            <td colspan="4" class="state-message">
+              No se encontraron archivos con los filtros actuales.
             </td>
           </tr>`;
         return;
       }
 
-      tbody.innerHTML = imageItems
-        .map(
-          (item) => `
-          <tr data-id="${item.id}">
-            <td data-label="Vista">${renderThumb(item)}</td>
-            <td data-label="Nombre"><div class="img-name">${escapeHtml(item.name)}</div></td>
-            <td data-label="Estado">${renderBadge(item.status)}</td>
-            <td data-label="Enlace"><code class="img-link">${escapeHtml(item.url)}</code></td>
-            <td data-label="Acción">
-              <button type="button" class="btn btn-copy" data-copy="${escapeHtml(item.url)}">
-                Copiar enlace
-              </button>
+      const groups = buildHierarchy(filtered);
+      let html = "";
+
+      groups.forEach((group) => {
+        const isCollapsed = collapsedFolders.has(group.folder);
+        const folderLabel = group.folder === "/" ? "Raíz (/)" : group.folder;
+        const padLeft = Math.max(0, (group.depth - 1) * 16);
+
+        // Fila Padre (Carpeta)
+        html += `
+          <tr class="folder-row ${isCollapsed ? "collapsed" : ""}" data-folder="${escapeHtml(group.folder)}">
+            <td colspan="4">
+              <div class="folder-title" style="padding-left: ${padLeft}px;">
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+                <svg class="folder-icon" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"></path>
+                </svg>
+                <span>${escapeHtml(folderLabel)}</span>
+                <span class="folder-count">${group.items.length}</span>
+              </div>
             </td>
-          </tr>`
-        )
-        .join("");
+          </tr>
+        `;
+
+        // Subfilas Hijo (Archivos dentro de la carpeta)
+        const childDepth = group.folder === "/" ? 1 : group.depth;
+        group.items.forEach((file) => {
+          const meta = getExtMeta(file.ext);
+          const previewHtml =
+            meta.type === "image"
+              ? `<img src="${escapeHtml(file.url)}" alt="${escapeHtml(file.name)}" loading="lazy" />`
+              : renderFileIcon(meta.type);
+
+          html += `
+            <tr class="child-row ${isCollapsed ? "hidden-by-folder" : ""}"
+                data-parent-folder="${escapeHtml(group.folder)}"
+                style="--depth: ${childDepth};">
+              <td data-col="name">
+                <div class="tree-indent">
+                  <div class="preview-box">${previewHtml}</div>
+                  <span class="file-name">${escapeHtml(file.name)}</span>
+                </div>
+              </td>
+              <td data-col="ext">
+                <span class="ext-badge ${meta.cls}">.${escapeHtml(file.ext || "archivo")}</span>
+              </td>
+              <td data-col="url">
+                <a class="url-code" href="${escapeHtml(file.url)}" target="_blank" rel="noopener">
+                  ${escapeHtml(file.url)}
+                </a>
+              </td>
+              <td data-col="action">
+                <button type="button" class="btn-copy" data-copy="${escapeHtml(file.url)}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>Copiar enlace</span>
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+      });
+
+      tbody.innerHTML = html;
     }
 
-    // Copiar enlace al portapapeles
-    tbody.addEventListener("click", async (e) => {
-      const btn = e.target.closest(".btn-copy");
-      if (!btn) return;
+    async function loadDomainFiles() {
+      const baseUrl = normalizeDomain(domainInput.value);
+      if (!baseUrl) return;
+      domainInput.value = baseUrl;
 
-      const textToCopy = btn.getAttribute("data-copy");
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="4" class="state-message">
+            Escaneando carpetas y archivos en <strong>${escapeHtml(baseUrl)}</strong>...
+          </td>
+        </tr>`;
+      statsLabel.textContent = "Cargando...";
+
       try {
-        await navigator.clipboard.writeText(textToCopy);
-      } catch {
-        // Respaldo para contextos sin clipboard API
-        const aux = document.createElement("textarea");
-        aux.value = textToCopy;
-        document.body.appendChild(aux);
-        aux.select();
-        document.execCommand("copy");
-        document.body.removeChild(aux);
+        const paths = await fetchRepositoryTree(baseUrl);
+        collapsedFolders.clear();
+        allCollapsed = false;
+        toggleAllBtn.textContent = "Contraer carpetas";
+
+        allFiles = paths.map((relPath) => {
+          const slashIdx = relPath.lastIndexOf("/");
+          const folder = slashIdx === -1 ? "/" : relPath.slice(0, slashIdx);
+          const name = slashIdx === -1 ? relPath : relPath.slice(slashIdx + 1);
+          const ext = getExtension(name);
+          const encodedPath = relPath
+            .split("/")
+            .map((segment) => encodeURIComponent(segment))
+            .join("/");
+
+          return {
+            path: relPath,
+            folder,
+            name,
+            ext,
+            url: baseUrl + encodedPath
+          };
+        });
+
+        populateExtensionSelect(allFiles);
+        renderTable();
+      } catch (err) {
+        statsLabel.textContent = "Error de lectura";
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="state-message" style="color:#b91c1c;">
+              ${escapeHtml(err.message)}
+            </td>
+          </tr>`;
       }
+    }
 
-      const originalText = btn.textContent;
-      btn.textContent = "✓ Copiado";
-      btn.classList.add("copied");
-      setTimeout(() => {
-        btn.textContent = originalText;
-        btn.classList.remove("copied");
-      }, 1500);
-    });
+    // Plegar/desplegar carpeta padre e hijos, o copiar enlace
+    tbody.addEventListener("click", async (e) => {
+      const copyBtn = e.target.closest(".btn-copy");
+      if (copyBtn) {
+        const url = copyBtn.getAttribute("data-copy");
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
 
-    // Agregar manualmente
-    addBtn.addEventListener("click", () => {
-      const url = urlInput.value.trim();
-      if (!url) {
-        urlInput.focus();
+        const labelSpan = copyBtn.querySelector("span");
+        const prev = labelSpan.textContent;
+        labelSpan.textContent = "¡Copiado!";
+        copyBtn.classList.add("copied");
+        setTimeout(() => {
+          labelSpan.textContent = prev;
+          copyBtn.classList.remove("copied");
+        }, 1500);
         return;
       }
 
-      // Si no escribes nombre, toma el nombre del archivo desde la URL/ruta
-      const fallbackName = decodeURIComponent(url.split("/").pop().split("?")[0] || "Imagen");
-      const name = nameInput.value.trim() || fallbackName;
-
-      const newItem = {
-        id: crypto.randomUUID(),
-        name,
-        url,
-        status: "pending"
-      };
-
-      imageItems.unshift(newItem);
-      nameInput.value = "";
-      urlInput.value = "";
-      renderTable();
-      checkImage(newItem);
+      const folderRow = e.target.closest("tr.folder-row");
+      if (folderRow) {
+        const folderName = folderRow.getAttribute("data-folder");
+        if (collapsedFolders.has(folderName)) {
+          collapsedFolders.delete(folderName);
+        } else {
+          collapsedFolders.add(folderName);
+        }
+        renderTable();
+      }
     });
 
-    // Detectar archivos desde carpeta o selección múltiple
-    folderInput.addEventListener("change", (e) => {
-      const files = Array.from(e.target.files || []).filter((file) =>
-        file.type.startsWith("image/")
-      );
-
-      if (files.length === 0) return;
-
-      const detected = files.map((file) => {
-        // Conserva la ruta relativa si viene de una carpeta, o usa el nombre del archivo
-        const relativePath = file.webkitRelativePath
-          ? `./${file.webkitRelativePath}`
-          : URL.createObjectURL(file);
-
-        const cleanName = file.name.replace(/\.[^/.]+$/, "");
-
-        return {
-          id: crypto.randomUUID(),
-          name: cleanName,
-          url: relativePath,
-          status: "loaded"
-        };
-      });
-
-      imageItems = [...detected, ...imageItems];
+    toggleAllBtn.addEventListener("click", () => {
+      const folders = new Set(allFiles.map((f) => f.folder || "/"));
+      if (!allCollapsed) {
+        collapsedFolders = folders;
+        allCollapsed = true;
+        toggleAllBtn.textContent = "Expandir carpetas";
+      } else {
+        collapsedFolders.clear();
+        allCollapsed = false;
+        toggleAllBtn.textContent = "Contraer carpetas";
+      }
       renderTable();
-      folderInput.value = "";
     });
 
-    recheckBtn.addEventListener("click", checkAllImages);
+    scanBtn.addEventListener("click", loadDomainFiles);
+    domainInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loadDomainFiles();
+    });
+    searchInput.addEventListener("input", renderTable);
+    extFilter.addEventListener("change", renderTable);
 
-    // Inicio
-    renderTable();
-    checkAllImages();
+    // Carga automática inicial con https://img-ic.github.io/com/
+    loadDomainFiles();
   </script>
 </body>
 </html>
