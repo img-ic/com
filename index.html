@@ -1,1 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabla Responsiva de Imágenes y Enlaces</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+      --pending-bg: #fef9c3;
+      --pending-text: #854d0e;
+      --radius: 12px;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: clamp(12px, 3vw, 32px);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(16px, 3vw, 24px);
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .header h1 {
+      font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+      align-items: center;
+    }
+
+    .input-group {
+      display: flex;
+      flex: 1 1 280px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      flex: 1 1 160px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+      min-width: 0;
+    }
+
+    input[type="text"]:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.05s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-copy {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+
+    .btn-copy:hover {
+      background: #dbeafe;
+    }
+
+    .btn-copy.copied {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: #86efac;
+    }
+
+    .file-label {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .file-label input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Tabla en escritorio */
+    .table-wrapper {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      text-align: left;
+      padding: 14px 16px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 0.92rem;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .thumb {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      display: block;
+    }
+
+    .thumb-placeholder {
+      width: 64px;
+      height: 64px;
+      border-radius: 8px;
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+    }
+
+    .img-name {
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .img-link {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 6px 8px;
+      border-radius: 6px;
+      word-break: break-all;
+      display: block;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-ok {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge-err {
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .badge-wait {
+      background: var(--pending-bg);
+      color: var(--pending-text);
+    }
+
+    /* Vista 100% responsiva tipo tarjeta en móviles */
+    @media (max-width: 768px) {
+      .table-wrapper {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        overflow: visible;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody {
+        display: grid;
+        gap: 14px;
+      }
+
+      tr {
+        display: grid;
+        grid-template-columns: 76px 1fr;
+        gap: 10px 14px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        align-items: center;
+      }
+
+      tbody tr:hover {
+        background: var(--card);
+      }
+
+      td {
+        border: none;
+        padding: 0;
+      }
+
+      /* Miniatura a la izquierda abarcando filas */
+      td[data-label="Vista"] {
+        grid-row: 1 / 3;
+        grid-column: 1;
+        align-self: start;
+      }
+
+      td[data-label="Nombre"] {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      td[data-label="Estado"] {
+        grid-column: 2;
+        grid-row: 2;
+      }
+
+      td[data-label="Enlace"] {
+        grid-column: 1 / -1;
+        grid-row: 3;
+      }
+
+      td[data-label="Acción"] {
+        grid-column: 1 / -1;
+        grid-row: 4;
+      }
+
+      .thumb,
+      .thumb-placeholder {
+        width: 72px;
+        height: 72px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Detector de Imágenes y Enlaces</h1>
+      <p>
+        Verifica si las imágenes existen, muestra su nombre y copia su enlace con un clic.
+        Funciona en escritorio y móvil.
+      </p>
+
+      <div class="toolbar">
+        <div class="input-group">
+          <input type="text" id="nameInput" placeholder="Nombre (ej. Banner Principal)" />
+          <input type="text" id="urlInput" placeholder="Ruta o URL (ej. ./img/banner.jpg)" />
+          <button type="button" class="btn btn-primary" id="addBtn">+ Agregar</button>
+        </div>
+
+        <label class="btn btn-secondary file-label" title="Selecciona una carpeta o varias imágenes">
+          📁 Detectar desde carpeta/archivos
+          <input type="file" id="folderInput" accept="image/*" webkitdirectory directory multiple />
+        </label>
+
+        <button type="button" class="btn btn-secondary" id="recheckBtn">↻ Revalidar</button>
+      </div>
+    </header>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Vista</th>
+            <th>Nombre</th>
+            <th>Estado</th>
+            <th>Enlace del archivo</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="imageTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Lista inicial de ejemplo (puedes editarla o agregar más)
+    let imageItems = [
+      {
+        id: crypto.randomUUID(),
+        name: "Logo Principal",
+        url: "./images/logo.png",
+        status: "pending" // "pending" | "loaded" | "error"
+      },
+      {
+        id: crypto.randomUUID(),
+        name: "Foto de Portada",
+        url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=400&auto=format&fit=crop",
+        status: "pending"
+      },
+      {
+        id: crypto.randomUUID(),
+        name: "Imagen Faltante (Prueba)",
+        url: "./images/no-existe.jpg",
+        status: "pending"
+      }
+    ];
+
+    const tbody = document.getElementById("imageTableBody");
+    const nameInput = document.getElementById("nameInput");
+    const urlInput = document.getElementById("urlInput");
+    const addBtn = document.getElementById("addBtn");
+    const folderInput = document.getElementById("folderInput");
+    const recheckBtn = document.getElementById("recheckBtn");
+
+    // Detecta si la imagen carga correctamente
+    function checkImage(item) {
+      item.status = "pending";
+      const tester = new Image();
+
+      tester.onload = () => {
+        item.status = "loaded";
+        renderTable();
+      };
+
+      tester.onerror = () => {
+        item.status = "error";
+        renderTable();
+      };
+
+      tester.src = item.url;
+    }
+
+    function checkAllImages() {
+      imageItems.forEach(checkImage);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderBadge(status) {
+      if (status === "loaded") {
+        return `<span class="badge badge-ok">Detectada</span>`;
+      }
+      if (status === "error") {
+        return `<span class="badge badge-err">No encontrada</span>`;
+      }
+      return `<span class="badge badge-wait">Verificando...</span>`;
+    }
+
+    function renderThumb(item) {
+      if (item.status === "loaded") {
+        return `<img class="thumb" src="${escapeHtml(item.url)}" alt="${escapeHtml(item.name)}" />`;
+      }
+      return `<div class="thumb-placeholder">${item.status === "error" ? "Sin imagen" : "..."}</div>`;
+    }
+
+    function renderTable() {
+      if (imageItems.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align:center; padding:28px; color:#64748b;">
+              No hay imágenes en la tabla. Agrega una arriba o selecciona una carpeta.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = imageItems
+        .map(
+          (item) => `
+          <tr data-id="${item.id}">
+            <td data-label="Vista">${renderThumb(item)}</td>
+            <td data-label="Nombre"><div class="img-name">${escapeHtml(item.name)}</div></td>
+            <td data-label="Estado">${renderBadge(item.status)}</td>
+            <td data-label="Enlace"><code class="img-link">${escapeHtml(item.url)}</code></td>
+            <td data-label="Acción">
+              <button type="button" class="btn btn-copy" data-copy="${escapeHtml(item.url)}">
+                Copiar enlace
+              </button>
+            </td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    // Copiar enlace al portapapeles
+    tbody.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".btn-copy");
+      if (!btn) return;
+
+      const textToCopy = btn.getAttribute("data-copy");
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+      } catch {
+        // Respaldo para contextos sin clipboard API
+        const aux = document.createElement("textarea");
+        aux.value = textToCopy;
+        document.body.appendChild(aux);
+        aux.select();
+        document.execCommand("copy");
+        document.body.removeChild(aux);
+      }
+
+      const originalText = btn.textContent;
+      btn.textContent = "✓ Copiado";
+      btn.classList.add("copied");
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.classList.remove("copied");
+      }, 1500);
+    });
+
+    // Agregar manualmente
+    addBtn.addEventListener("click", () => {
+      const url = urlInput.value.trim();
+      if (!url) {
+        urlInput.focus();
+        return;
+      }
+
+      // Si no escribes nombre, toma el nombre del archivo desde la URL/ruta
+      const fallbackName = decodeURIComponent(url.split("/").pop().split("?")[0] || "Imagen");
+      const name = nameInput.value.trim() || fallbackName;
+
+      const newItem = {
+        id: crypto.randomUUID(),
+        name,
+        url,
+        status: "pending"
+      };
+
+      imageItems.unshift(newItem);
+      nameInput.value = "";
+      urlInput.value = "";
+      renderTable();
+      checkImage(newItem);
+    });
+
+    // Detectar archivos desde carpeta o selección múltiple
+    folderInput.addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []).filter((file) =>
+        file.type.startsWith("image/")
+      );
+
+      if (files.length === 0) return;
+
+      const detected = files.map((file) => {
+        // Conserva la ruta relativa si viene de una carpeta, o usa el nombre del archivo
+        const relativePath = file.webkitRelativePath
+          ? `./${file.webkitRelativePath}`
+          : URL.createObjectURL(file);
+
+        const cleanName = file.name.replace(/\.[^/.]+$/, "");
+
+        return {
+          id: crypto.randomUUID(),
+          name: cleanName,
+          url: relativePath,
+          status: "loaded"
+        };
+      });
+
+      imageItems = [...detected, ...imageItems];
+      renderTable();
+      folderInput.value = "";
+    });
+
+    recheckBtn.addEventListener("click", checkAllImages);
+
+    // Inicio
+    renderTable();
+    checkAllImages();
+  </script>
+</body>
+</html>
